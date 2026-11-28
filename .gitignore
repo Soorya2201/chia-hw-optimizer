@@ -9,3 +9,5 @@ llm_*.jsonl
 .env
 .DS_Store
 results/runs.jsonl
+kernels/llm_step_x86
+results_carc/runs.jsonl

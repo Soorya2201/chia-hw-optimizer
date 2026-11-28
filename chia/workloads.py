@@ -33,6 +33,8 @@ class ModelShape:
 MODELS = {
     "gpt2-125m": ModelShape("gpt2-125m", 768, 12, 12, 3072, 50257),
     "llama-1b": ModelShape("llama-1b", 2048, 16, 32, 8192, 32000),
+    # One small layer, no LM head: sized so a gem5 O3 run takes minutes, not days.
+    "tiny-gem5": ModelShape("tiny-gem5", 256, 1, 4, 1024, 1),
 }
 
 
@@ -141,3 +143,10 @@ def generate(n: int, seed: int = 0) -> list[Workload]:
         out.append(Workload(f"gen{i}-{model.name}-{phase}-b{batch}-s{seq}",
                             model, phase, batch, seq, quant))
     return out
+
+
+# Workloads for checking the analytical model against gem5.
+GEM5_SUITE = {
+    "tiny-decode": Workload("tiny-decode", MODELS["tiny-gem5"], "decode", 1, 256, ("int8",)),
+    "tiny-prefill": Workload("tiny-prefill", MODELS["tiny-gem5"], "prefill", 1, 32, ("int8",)),
+}

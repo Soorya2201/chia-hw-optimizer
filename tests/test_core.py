@@ -81,7 +81,8 @@ def test_gem5_stats_parser():
     txt = ("simSeconds                                   0.004210\n"
            "simInsts                                     12345678\n"
            "board.processor.cores.core.ipc               1.234\n"
-           "board.cache_hierarchy.l2-cache.overallMissRate::total     0.25\n")
+           "board.cache_hierarchy.l2cache.overallMissRate::total     0.25\n"
+           "board.cache_hierarchy.l1dcaches.overallMissRate::total   0.05\n")
     s = parse_stats(txt)
     assert s["sim_seconds"] == 0.00421 and s["insts"] == 12345678
-    assert s["ipc"] == 1.234 and s["l2_miss_rate"] == 0.25
+    assert s["ipc"] == 1.234 and s["l2_miss_rate"] == 0.25 and s["l1d_miss_rate"] == 0.05

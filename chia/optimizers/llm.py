@@ -1,21 +1,23 @@
-"""LLM-driven architecture agent (Claude) and a hybrid LLM + GA optimizer.
+"""LLM-driven architecture agent and a hybrid LLM + GA optimizer.
 
 The agent sees the workload, the design space, the area/power cost model and
 the evaluation history (with simulator metrics such as bound type and miss
-rates), and proposes the next batch of configs with a rationale. Output is
-constrained to the legal options with a JSON schema (structured outputs).
+rates), and proposes the next batch of configs with a rationale. The model runs
+locally by default (Ollama); see llm_backends.py.
+
+Small models sometimes return fewer configs than asked, repeat a config, or
+emit unparseable JSON. Those slots are filled with mutations of the agent's own
+picks (or of the best design so far), and every fill is counted in `usage`
+so results can report how much of the search really came from the LLM.
 """
 from __future__ import annotations
 
 import json
-import os
 import time
 
 from .. import space as sp
 from .classic import Genetic, Optimizer
-
-MODEL = os.environ.get("CHIA_LLM_MODEL", "claude-opus-5-5")
-EFFORT = os.environ.get("CHIA_LLM_EFFORT", "medium")
+from .llm_backends import make_backend
 
 SYSTEM = (
     "You are a computer architect optimizing a CPU-like processor for one LLM "
@@ -29,7 +31,7 @@ SYSTEM = (
 )
 
 
-def _schema(space):
+def schema_for(space):
     props = {k: {"enum": v} for k, v in space.params.items()}
     props["rationale"] = {"type": "string"}
     cfg = {"type": "object", "properties": props,
@@ -52,17 +54,18 @@ def _fmt(r):
 class LLMAgent(Optimizer):
     name = "llm"
 
-    def __init__(self, space, workload, seed=0, log_path=None, top_k=12, recent=12):
+    def __init__(self, space, workload, seed=0, log_path=None, top_k=10, recent=8,
+                 backend=None):
         super().__init__(space, seed)
-        import anthropic  # imported lazily so the classic methods need no key
-        self.client = anthropic.Anthropic()
+        self.backend = backend or make_backend(seed)
         self.workload = workload
         self.log_path = log_path
         self.top_k, self.recent = top_k, recent
-        self.schema = _schema(space)
-        self.usage = {"input_tokens": 0, "output_tokens": 0, "calls": 0}
+        self.schema = schema_for(space)
+        self.usage = {"calls": 0, "failed_calls": 0, "input_tokens": 0,
+                      "output_tokens": 0, "llm_configs": 0, "filled_configs": 0}
 
-    def _prompt(self, history, n):
+    def prompt(self, history, n):
         w = self.workload
         m = w.model
         lines = [
@@ -84,41 +87,53 @@ class LLMAgent(Optimizer):
         lines.append(f"Propose exactly {n} new configurations.")
         return "\n".join(lines)
 
-    def ask(self, history, n):
-        prompt = self._prompt(history, n)
-        t0 = time.time()
-        resp = self.client.beta.messages.create(
-            model=MODEL,
-            max_tokens=16000,
-            system=SYSTEM,
-            messages=[{"role": "user", "content": prompt}],
-            output_config={"effort": EFFORT,
-                           "format": {"type": "json_schema", "schema": self.schema}},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-        )
-        if resp.stop_reason == "refusal":
-            raise RuntimeError(f"LLM refused: {resp.stop_details}")
-        text = next(b.text for b in resp.content if b.type == "text")
-        data = json.loads(text)
-        self.usage["calls"] += 1
-        self.usage["input_tokens"] += resp.usage.input_tokens
-        self.usage["output_tokens"] += resp.usage.output_tokens
+    def ask(self, history, n, retries=2):
+        prompt = self.prompt(history, n)
+        for attempt in range(retries + 1):
+            t0 = time.time()
+            try:
+                data, usage, model = self.backend.complete(SYSTEM, prompt, self.schema)
+                configs = data.get("configs") or []
+                if not isinstance(configs, list):
+                    raise ValueError("configs is not a list")
+            except Exception as e:  # bad JSON, timeouts, server hiccups
+                self.usage["failed_calls"] += 1
+                err = repr(e)
+                continue
+            self.usage["calls"] += 1
+            self.usage["input_tokens"] += usage["input_tokens"]
+            self.usage["output_tokens"] += usage["output_tokens"]
+            if self.log_path:
+                with open(self.log_path, "a") as f:
+                    f.write(json.dumps({"n_history": len(history), "seconds": round(time.time() - t0, 1),
+                                        "model": model, "analysis": data.get("analysis", ""),
+                                        "configs": configs}) + "\n")
+            return [self.space.snap(c) for c in configs if isinstance(c, dict)]
         if self.log_path:
             with open(self.log_path, "a") as f:
-                f.write(json.dumps({"n_history": len(history), "seconds": time.time() - t0,
-                                    "model": resp.model, "analysis": data["analysis"],
-                                    "configs": data["configs"]}) + "\n")
-        return [self.space.snap(c) for c in data["configs"]]
+                f.write(json.dumps({"n_history": len(history), "error": err}) + "\n")
+        return []
 
     def propose(self, history, n):
         seen = {self.space.key(r.config) for r in history}
-        out = [c for c in self.ask(history, n) if self.space.key(c) not in seen]
-        # If the model repeats itself, fill with local mutations of its picks.
+        out, keys = [], set()
+        for c in self.ask(history, n):
+            k = self.space.key(c)
+            if k not in seen and k not in keys:
+                out.append(c)
+                keys.add(k)
+        out = out[:n]
+        self.usage["llm_configs"] += len(out)
         while len(out) < n:
-            base = out[0] if out else max(history, key=lambda r: r.score).config
+            if out:
+                base = out[0]
+            elif history:
+                base = max(history, key=lambda r: r.score).config
+            else:
+                base = self.space.sample(self.rng)
             out.append(self.space.mutate(base, self.rng))
-        return out[:n]
+            self.usage["filled_configs"] += 1
+        return out
 
 
 class HybridLLMGA(Genetic):
@@ -126,9 +141,10 @@ class HybridLLMGA(Genetic):
     for `inject` children every `every` generations."""
     name = "hybrid"
 
-    def __init__(self, space, workload, seed=0, pop=12, inject=4, every=2, log_path=None):
+    def __init__(self, space, workload, seed=0, pop=12, inject=4, every=2, log_path=None,
+                 backend=None):
         super().__init__(space, seed, pop=pop)
-        self.agent = LLMAgent(space, workload, seed, log_path=log_path)
+        self.agent = LLMAgent(space, workload, seed, log_path=log_path, backend=backend)
         self.inject, self.every, self.gen = inject, every, 0
 
     def seed_population(self, n):

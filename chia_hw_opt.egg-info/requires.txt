@@ -1,0 +1,13 @@
+numpy
+scipy
+scikit-learn
+matplotlib
+anthropic>=2.0
+
+[dev]
+pytest
+
+[hf]
+torch>=2.4
+transformers<5,>=4.46
+accelerate>=1.0

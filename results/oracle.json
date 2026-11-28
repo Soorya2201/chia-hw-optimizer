@@ -1,0 +1,130 @@
+{
+  "chat-decode": {
+    "workload": "chat-decode",
+    "space_size": 3456000,
+    "best_score": 979.4351171495969,
+    "config": {
+      "cores": 16,
+      "freq_ghz": 2.0,
+      "simd_bits": 128,
+      "fma_units": 4,
+      "l1_kb": 16,
+      "l2_kb": 512,
+      "l3_mb": 0,
+      "dram_gbps": 200,
+      "prefetch": 1,
+      "quant": "int4",
+      "tile": 64
+    },
+    "metrics": {
+      "latency_ms": 1.020996677054272,
+      "tokens_per_s": 979.4351171495969,
+      "ipc": 0.4935383932517698,
+      "l1_miss_rate": 0.6379043943524492,
+      "l2_miss_rate": 0.6781547529296271,
+      "l3_miss_rate": 1.0,
+      "dram_gb": 0.071902754,
+      "gflops": 0.33242304,
+      "bound": "memory",
+      "weights_in_l3": false
+    },
+    "area_mm2": 97.81759999999998,
+    "power_w": 53.779199999999996
+  },
+  "batch-decode": {
+    "workload": "batch-decode",
+    "space_size": 2304000,
+    "best_score": 2886.5216626238725,
+    "config": {
+      "cores": 16,
+      "freq_ghz": 2.0,
+      "simd_bits": 128,
+      "fma_units": 4,
+      "l1_kb": 16,
+      "l2_kb": 512,
+      "l3_mb": 0,
+      "dram_gbps": 200,
+      "prefetch": 1,
+      "quant": "int8",
+      "tile": 16
+    },
+    "metrics": {
+      "latency_ms": 5.5430036112931385,
+      "tokens_per_s": 2886.5216626238725,
+      "ipc": 1.358049025020183,
+      "l1_miss_rate": 0.3210594239989635,
+      "l2_miss_rate": 0.8615135704330861,
+      "l3_miss_rate": 1.0,
+      "dram_gb": 0.749444384,
+      "gflops": 5.4190338048000015,
+      "bound": "memory",
+      "weights_in_l3": false
+    },
+    "area_mm2": 97.81759999999998,
+    "power_w": 53.779199999999996
+  },
+  "long-prefill": {
+    "workload": "long-prefill",
+    "space_size": 2304000,
+    "best_score": 18422.39741829602,
+    "config": {
+      "cores": 4,
+      "freq_ghz": 2.0,
+      "simd_bits": 1024,
+      "fma_units": 4,
+      "l1_kb": 64,
+      "l2_kb": 512,
+      "l3_mb": 0,
+      "dram_gbps": 100,
+      "prefetch": 1,
+      "quant": "int8",
+      "tile": 128
+    },
+    "metrics": {
+      "latency_ms": 111.16902721716606,
+      "tokens_per_s": 18422.39741829602,
+      "ipc": 3.3316421541073025,
+      "l1_miss_rate": 0.3082196611361474,
+      "l2_miss_rate": 0.3797910849867007,
+      "l3_miss_rate": 1.0,
+      "dram_gb": 3.860884898,
+      "gflops": 527.7177868032,
+      "bound": "compute",
+      "weights_in_l3": false
+    },
+    "area_mm2": 97.95840000000001,
+    "power_w": 57.721599999999995
+  },
+  "llama1b-decode": {
+    "workload": "llama1b-decode",
+    "space_size": 3456000,
+    "best_score": 733.7249771996934,
+    "config": {
+      "cores": 16,
+      "freq_ghz": 2.0,
+      "simd_bits": 128,
+      "fma_units": 4,
+      "l1_kb": 16,
+      "l2_kb": 512,
+      "l3_mb": 0,
+      "dram_gbps": 200,
+      "prefetch": 1,
+      "quant": "int4",
+      "tile": 16
+    },
+    "metrics": {
+      "latency_ms": 5.451633955908448,
+      "tokens_per_s": 733.7249771996934,
+      "ipc": 2.3361568482045536,
+      "l1_miss_rate": 0.19848946688093907,
+      "l2_miss_rate": 0.7748770694681261,
+      "l3_miss_rate": 1.0,
+      "dram_gb": 0.721307648,
+      "gflops": 9.37951232,
+      "bound": "memory",
+      "weights_in_l3": false
+    },
+    "area_mm2": 97.81759999999998,
+    "power_w": 53.779199999999996
+  }
+}

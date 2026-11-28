@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+m5out*/
+kernels/llm_step
+llm_*.jsonl
+!results/llm_*.jsonl
+.env
+.DS_Store
+results/runs.jsonl

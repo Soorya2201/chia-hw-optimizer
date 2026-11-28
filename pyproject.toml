@@ -1,0 +1,12 @@
+[project]
+name = "chia-hw-opt"
+version = "0.1.0"
+description = "Agentic hardware design-space exploration for LLM inference"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "scikit-learn", "matplotlib", "anthropic>=2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

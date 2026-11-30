@@ -15,4 +15,4 @@ need_venv
 OUT=results_carc
 .venv/bin/python -m experiments.oracle --procs "${SLURM_CPUS_PER_TASK:-8}" --out "$OUT/oracle.json"
 .venv/bin/python -m experiments.compare --methods random,bayesopt,genetic \
-    --seeds "${SEEDS:-10}" --budget "${BUDGET:-60}" --out "$OUT"
+    --seeds "${SEEDS:-10}" --budget "${BUDGET:-60}" --out "$OUT" --resume

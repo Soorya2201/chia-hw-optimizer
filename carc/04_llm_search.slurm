@@ -22,4 +22,4 @@ nvidia-smi || true
 .venv/bin/python -c "from huggingface_hub import snapshot_download as s; s('$CHIA_LLM_MODEL')"
 
 .venv/bin/python -m experiments.compare --methods llm,hybrid \
-    --seeds "${SEEDS:-5}" --budget "${BUDGET:-60}" --out results_carc
+    --seeds "${SEEDS:-5}" --budget "${BUDGET:-60}" --out results_carc --resume

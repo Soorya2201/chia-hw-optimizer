@@ -70,5 +70,125 @@
   "output_tokens": 10051,
   "llm_configs": 53,
   "filled_configs": 7
+ },
+ "batch-decode/hybrid/0": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27250,
+  "output_tokens": 6122,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "batch-decode/hybrid/1": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27334,
+  "output_tokens": 6407,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "batch-decode/hybrid/2": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27372,
+  "output_tokens": 6288,
+  "llm_configs": 34,
+  "filled_configs": 2
+ },
+ "long-prefill/llm/0": {
+  "calls": 15,
+  "failed_calls": 0,
+  "input_tokens": 57256,
+  "output_tokens": 10179,
+  "llm_configs": 58,
+  "filled_configs": 2
+ },
+ "long-prefill/llm/1": {
+  "calls": 16,
+  "failed_calls": 0,
+  "input_tokens": 61431,
+  "output_tokens": 10345,
+  "llm_configs": 53,
+  "filled_configs": 8
+ },
+ "long-prefill/llm/2": {
+  "calls": 15,
+  "failed_calls": 0,
+  "input_tokens": 57031,
+  "output_tokens": 9914,
+  "llm_configs": 55,
+  "filled_configs": 5
+ },
+ "long-prefill/hybrid/0": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27362,
+  "output_tokens": 6413,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "long-prefill/hybrid/1": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27406,
+  "output_tokens": 6536,
+  "llm_configs": 36,
+  "filled_configs": 0
+ },
+ "long-prefill/hybrid/2": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27361,
+  "output_tokens": 6300,
+  "llm_configs": 36,
+  "filled_configs": 0
+ },
+ "llama1b-decode/llm/0": {
+  "calls": 15,
+  "failed_calls": 0,
+  "input_tokens": 56469,
+  "output_tokens": 10174,
+  "llm_configs": 48,
+  "filled_configs": 12
+ },
+ "llama1b-decode/llm/1": {
+  "calls": 15,
+  "failed_calls": 0,
+  "input_tokens": 56510,
+  "output_tokens": 9941,
+  "llm_configs": 52,
+  "filled_configs": 8
+ },
+ "llama1b-decode/llm/2": {
+  "calls": 15,
+  "failed_calls": 0,
+  "input_tokens": 56577,
+  "output_tokens": 10325,
+  "llm_configs": 55,
+  "filled_configs": 5
+ },
+ "llama1b-decode/hybrid/0": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27296,
+  "output_tokens": 6375,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "llama1b-decode/hybrid/1": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27160,
+  "output_tokens": 6304,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "llama1b-decode/hybrid/2": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27192,
+  "output_tokens": 6114,
+  "llm_configs": 31,
+  "filled_configs": 5
  }
 }

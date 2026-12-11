@@ -85,7 +85,9 @@ def main():
     done = {(r["workload"], r["method"]) for r in rows}
     merged = [r for r in old if (r["workload"], r["method"]) not in done] + rows
     with open(path, "w", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=list(rows[0]))
+        # report.py adds columns to summary.csv; keep them rather than crash on them.
+        fields = list(dict.fromkeys([k for r in rows + old for k in r]))
+        wr = csv.DictWriter(f, fieldnames=fields, restval="")
         wr.writeheader()
         wr.writerows(merged)
     for r in merged:

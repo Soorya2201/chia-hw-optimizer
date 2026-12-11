@@ -25,7 +25,7 @@ workload generator ──> architecture agent ──> simulator ──> evaluato
 | Traffic model checked against a trace-driven LRU cache simulator | done (tests) |
 | Exhaustive search for the true optimum of every workload | done (`results/oracle.json`) |
 | Random search, Bayesian optimization (GP + EI), genetic algorithm | done, results below |
-| LLM agent and hybrid LLM + GA, local open models (Ollama on a laptop, Hugging Face on a GPU) | partial run with Qwen2.5-3B (9 of 24 runs, below); full run with Qwen2.5-7B queued on USC CARC |
+| LLM agent and hybrid LLM + GA, local open models (Ollama on a laptop, Hugging Face on a GPU) | run with Qwen2.5-3B, 3 seeds (below); larger run with Qwen2.5-7B set up for USC CARC |
 | gem5 backend (C kernel + gem5 stdlib config + stats parser) | written and wired into a CARC job that builds gem5 v25.1 and checks the analytical model against it; **no gem5 numbers yet** |
 | USC CARC pipeline (Slurm + Apptainer, one command submits everything) | ready, [`carc/README.md`](carc/README.md) |
 | ChampSim backend | not started |
@@ -57,26 +57,37 @@ Mean best feasible design as a percentage of the exhaustive optimum:
 | long-prefill (125M, 2048-token prompt) | 42.6% | 41.7% | 64.4% |
 | llama1b-decode (1B, batch 4, ctx 1024) | 47.2% | 59.8% | 73.1% |
 
-## LLM agent, first partial run (Qwen2.5-3B on a laptop)
+## LLM agent with a 3B model on a laptop (all 5 methods)
 
-A local 3B model (Ollama, `qwen2.5:3b`) proposing designs from the search
-history. Same 60-evaluation budget. These are 3 seeds on two workloads only:
-the laptop run was cut off by a disconnected drive, and the full comparison is
-running on CARC with a 7B model. Too few seeds to call a winner.
+A local Qwen2.5-3B (Ollama, `qwen2.5:3b`) proposes designs from the search
+history. Same 60-evaluation budget, mean best feasible design as % of the
+exhaustive optimum. Baselines use 5 seeds, LLM methods 3 seeds.
 
-| Workload | Genetic (5 seeds) | LLM agent (3 seeds) | Hybrid LLM + GA (3 seeds) |
-|---|---|---|---|
-| chat-decode | 81.8% | 54.0% | 86.4% |
-| batch-decode | 52.4% | 48.8% | not run yet |
+| Workload | Random | Bayesian opt. | Genetic | LLM agent | Hybrid LLM + GA |
+|---|---|---|---|---|---|
+| chat-decode | 75.7% | 71.4% | 81.8% | 54.0% | **86.4%** |
+| batch-decode | 35.9% | 54.3% | 52.4% | 48.8% | **78.4%** |
+| long-prefill | 42.6% | 41.7% | 64.4% | **71.6%** | 65.6% |
+| llama1b-decode | 47.2% | 59.8% | **73.1%** | 59.9% | 62.4% |
 
-- The plain LLM agent is erratic: one chat-decode seed reached 274 tokens/s
-  while the other two reached about 650. One batch-decode seed found the best
-  design of any method on that workload (2263 tokens/s), but the mean trails.
-- The hybrid (GA population seeded and periodically refreshed by the LLM)
-  beat the GA on chat-decode with about half the LLM calls of the plain agent.
-- All 121 LLM calls returned valid JSON. 87-91% (agent) and 97% (hybrid) of
-  the LLM-proposed slots were filled by the model; the rest are random mutations used to
-  fill a batch when the model repeated a design it had already proposed.
+What this does and does not show:
+
+- An LLM-based method has the best mean on 3 of 4 workloads; the GA wins
+  llama1b-decode. With 3 seeds and seed-to-seed spreads of 10-30% this is a
+  signal, not a result. The CARC run (7B model, 5 LLM seeds, 10 baseline
+  seeds) is the real test.
+- On batch-decode all three hybrid seeds land on the same design (2263 tokens/s)
+  within the first 8 evaluations: the model's opening proposal for that
+  workload is consistently good, which is prior knowledge, not search.
+- The plain agent is the most erratic (chat-decode seeds: 274, 644, 667
+  tokens/s) but the steadiest on long-prefill (12.9k-13.8k versus 5.6k-18.0k
+  for the GA).
+- The hybrid uses 9 LLM calls per run, the plain agent 15-16.
+- All 293 LLM calls returned valid JSON. 86-92% (agent) and 94-99% (hybrid)
+  of LLM batch slots were filled by the model; the rest are random mutations
+  used when the model repeated a design already evaluated.
+- About 15 min per agent run on an M4 laptop; full table in
+  [`results/summary.csv`](results/summary.csv).
 
 ![best so far](results/best_so_far.png)
 

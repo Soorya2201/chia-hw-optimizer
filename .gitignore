@@ -12,3 +12,4 @@ results/runs.jsonl
 kernels/llm_step_x86
 results_carc/**/runs.jsonl
 !results_carc/**/llm_*.jsonl
+*.egg-info/

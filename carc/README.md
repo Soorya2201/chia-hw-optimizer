@@ -26,17 +26,31 @@ squeue -u $USER
 | `01_build_gem5` | main, 16 CPU | pulls the gem5 v25.1 container, clones gem5 `v25.1.0.1`, builds `build/X86/gem5.opt`, compiles the kernel, runs a smoke test | 1-2 h |
 | `02_validate_gem5` | main, 16 CPU | 16 designs x 2 tiny workloads in gem5 and in the analytical model; prints Spearman rank correlation | 1-4 h |
 | `03_baselines` | main, 16 CPU | exhaustive optimum, then random / Bayesian / genetic, 10 seeds | ~30 min |
-| `04_llm_search` | gpu, 1 GPU | LLM agent and hybrid LLM+GA, 5 seeds | 4-10 h |
+| `04_llm_search` | gpu, array of 4 (1 GPU each, one per workload) | LLM agent and hybrid LLM+GA, 5 seeds | 1-4 h per task |
+| `05_report` | main, 1 CPU | merges everything into `results_carc/summary.csv`, `results.md`, `best_so_far.png` | 1 min |
 
-`02` waits for `01`; `04` waits for `03` (both write `results_carc/`).
+`02` waits for `01`; `04` waits for `03` (it needs the optimum from `oracle.json`);
+`05` runs once all others have ended, even if one failed.
+Check progress any time with `bash carc/status.sh`.
+
+To also test a bigger model, submit one array per model:
+
+```bash
+MODELS="Qwen/Qwen2.5-7B-Instruct Qwen/Qwen2.5-14B-Instruct" ACCOUNT=<your_account> bash carc/submit_all.sh
+```
 Logs go to `logs/<job>-<id>.out`. Every job checks its inputs first and stops
 with a one-line `ERROR:` saying which step to run if something is missing.
 
 ## 3. Bring results home
 
 ```bash
+bash carc/status.sh                 # jobs, finished runs, latest table
 git add results_carc && git commit -m "CARC results" && git push
 ```
+
+Pushing from CARC needs a GitHub token or SSH key there. Without one, copy the
+folder to your laptop instead:
+`scp -r <user>@discovery.usc.edu:~/chia-hw-optimizer/results_carc .`
 
 ## Knobs
 
@@ -53,7 +67,8 @@ All set in `carc/env.sh`; export before submitting to override.
 Examples:
 
 ```bash
-CHIA_LLM_MODEL=Qwen/Qwen2.5-14B-Instruct sbatch -A <acct> --mem=80G carc/04_llm_search.slurm
+CHIA_LLM_MODEL=Qwen/Qwen2.5-14B-Instruct sbatch -A <acct> --mem=80G --gres=gpu:a100:1 carc/04_llm_search.slurm
+sbatch -A <acct> --array=1 carc/04_llm_search.slurm     # rerun one workload (index into SUITE)
 SEEDS=3 sbatch -A <acct> carc/03_baselines.slurm
 ```
 
@@ -61,5 +76,6 @@ SEEDS=3 sbatch -A <acct> carc/03_baselines.slurm
 
 - `apptainer not found`: run `module spider apptainer` and load the module it names, then resubmit.
 - gem5 build runs out of memory: resubmit `01` with `--mem=64G`. Finished steps are skipped.
+- `CUDA out of memory` with a 14B model: ask for a bigger GPU, e.g. `--gres=gpu:a100:1` or `--gres=gpu:a40:1` (`sinfo -o "%P %G"` lists them).
 - `no CUDA GPU visible`: the job did not get a GPU; check `--gres=gpu:1` and the partition name with `sinfo -s`.
 - Model download fails: run the `snapshot_download` line from `04_llm_search.slurm` on the login node once; it caches under `$CHIA_WORK/.hf`.

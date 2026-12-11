@@ -10,4 +10,5 @@ llm_*.jsonl
 .DS_Store
 results/runs.jsonl
 kernels/llm_step_x86
-results_carc/runs.jsonl
+results_carc/**/runs.jsonl
+!results_carc/**/llm_*.jsonl

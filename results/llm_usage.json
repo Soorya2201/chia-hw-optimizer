@@ -1,0 +1,74 @@
+{
+ "chat-decode/llm/0": {
+  "calls": 16,
+  "failed_calls": 0,
+  "input_tokens": 60517,
+  "output_tokens": 10330,
+  "llm_configs": 59,
+  "filled_configs": 2
+ },
+ "chat-decode/llm/1": {
+  "calls": 16,
+  "failed_calls": 0,
+  "input_tokens": 60546,
+  "output_tokens": 10409,
+  "llm_configs": 54,
+  "filled_configs": 7
+ },
+ "chat-decode/llm/2": {
+  "calls": 16,
+  "failed_calls": 0,
+  "input_tokens": 61028,
+  "output_tokens": 10667,
+  "llm_configs": 55,
+  "filled_configs": 7
+ },
+ "chat-decode/hybrid/0": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27229,
+  "output_tokens": 6232,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "chat-decode/hybrid/1": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27199,
+  "output_tokens": 6318,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "chat-decode/hybrid/2": {
+  "calls": 9,
+  "failed_calls": 0,
+  "input_tokens": 27172,
+  "output_tokens": 6416,
+  "llm_configs": 35,
+  "filled_configs": 1
+ },
+ "batch-decode/llm/0": {
+  "calls": 16,
+  "failed_calls": 0,
+  "input_tokens": 60569,
+  "output_tokens": 10071,
+  "llm_configs": 51,
+  "filled_configs": 10
+ },
+ "batch-decode/llm/1": {
+  "calls": 15,
+  "failed_calls": 0,
+  "input_tokens": 56719,
+  "output_tokens": 10166,
+  "llm_configs": 53,
+  "filled_configs": 7
+ },
+ "batch-decode/llm/2": {
+  "calls": 15,
+  "failed_calls": 0,
+  "input_tokens": 56631,
+  "output_tokens": 10051,
+  "llm_configs": 53,
+  "filled_configs": 7
+ }
+}

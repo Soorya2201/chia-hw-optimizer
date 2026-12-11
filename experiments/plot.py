@@ -24,9 +24,12 @@ def plot(curves, oracle, path):
                 arr = arr / opt
             mu = arr.mean(0)
             x = np.arange(1, L + 1)
-            ax.plot(x, mu, label=m, color=COLORS.get(m), lw=2)
+            base = m.split(" ")[0]          # "llm (Qwen2.5-7B-Instruct)" -> "llm"
+            color = COLORS.get(base)
+            ls = "-" if base == m or "7B" in m else "--"
+            ax.plot(x, mu, label=m, color=color, lw=2, ls=ls)
             if len(arr) > 1:
-                ax.fill_between(x, arr.min(0), arr.max(0), color=COLORS.get(m), alpha=0.12)
+                ax.fill_between(x, arr.min(0), arr.max(0), color=color, alpha=0.12)
         ax.set_title(w, fontsize=10)
         ax.set_xlabel("simulator evaluations")
         ax.set_ylabel("best feasible / optimum" if opt else "best tokens/s")

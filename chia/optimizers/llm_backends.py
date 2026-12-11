@@ -80,9 +80,13 @@ class HFBackend:
         self.seed = seed
         if model not in self._cache:
             tok = AutoTokenizer.from_pretrained(model)
-            lm = AutoModelForCausalLM.from_pretrained(
-                model, torch_dtype="auto",
-                device_map="auto" if torch.cuda.is_available() else None)
+            if torch.cuda.is_available():
+                # Older GPUs (P100, V100) have no bf16: fall back to fp16 there.
+                dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+                lm = AutoModelForCausalLM.from_pretrained(model, torch_dtype=dtype,
+                                                          device_map="auto")
+            else:
+                lm = AutoModelForCausalLM.from_pretrained(model, torch_dtype="auto")
             self._cache[model] = (tok, lm)
         self.tok, self.lm = self._cache[model]
 

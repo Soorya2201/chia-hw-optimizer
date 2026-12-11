@@ -1,7 +1,7 @@
 """Compare search methods on the workload suite.
 
     .venv/bin/python -m experiments.compare --methods random,bayesopt,genetic
-    .venv/bin/python -m experiments.compare --methods llm,hybrid --seeds 1   # needs Claude credentials
+    .venv/bin/python -m experiments.compare --methods llm,hybrid --seeds 3   # local LLM (Ollama by default)
 
 Writes results/runs.jsonl (every evaluation), results/summary.csv and
 results/best_so_far.png. If results/oracle.json exists, scores are also
@@ -28,13 +28,16 @@ def main():
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--out", default="results")
+    ap.add_argument("--oracle", default=None,
+                    help="oracle.json with the true optimum (default: <out>/oracle.json)")
     ap.add_argument("--resume", action="store_true",
                     help="skip (workload, method, seed) runs already saved in curves.json")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     oracle = {}
-    if os.path.exists(f"{a.out}/oracle.json"):
-        oracle = {k: v["best_score"] for k, v in json.load(open(f"{a.out}/oracle.json")).items()}
+    oracle_path = a.oracle or f"{a.out}/oracle.json"
+    if os.path.exists(oracle_path):
+        oracle = {k: v["best_score"] for k, v in json.load(open(oracle_path)).items()}
 
     curves_path = f"{a.out}/curves.json"
     curves = json.load(open(curves_path)) if os.path.exists(curves_path) else {}

@@ -42,6 +42,7 @@ def main():
     curves_path = f"{a.out}/curves.json"
     curves = json.load(open(curves_path)) if os.path.exists(curves_path) else {}
     usage_path = f"{a.out}/llm_usage.json"
+    stats_path = f"{a.out}/runstats.json"
     rows = []
     for w in a.workloads.split(","):
         for m in a.methods.split(","):
@@ -60,6 +61,13 @@ def main():
                                   log_path=f"{a.out}/runs.jsonl", llm_log=llm_log)
                 curve = best_so_far(hist)
                 curves.setdefault(w, {}).setdefault(m, {})[str(s)] = curve
+                stats_all = json.load(open(stats_path)) if os.path.exists(stats_path) else {}
+                stats_all[f"{w}/{m}/{s}"] = {
+                    "evals": len(hist),
+                    "feasible_frac": round(sum(r.feasible for r in hist) / max(len(hist), 1), 4),
+                    "seconds": round(time.time() - t0, 1)}
+                with open(stats_path, "w") as f:
+                    json.dump(stats_all, f, indent=1)
                 finals.append(curve[-1])
                 # Save after every run so an interruption loses at most one run.
                 with open(curves_path, "w") as f:

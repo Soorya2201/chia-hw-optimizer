@@ -17,6 +17,8 @@ echo
 echo "== errors in logs"
 grep -l -E "ERROR|Traceback|CUDA out of memory|CANCELLED" logs/*.out 2>/dev/null || echo "none"
 echo
+echo "== hypothesis cells finished: $(ls results_carc/hyp 2>/dev/null | wc -l | tr -d ' ') of $(.venv/bin/python -m experiments.hypotheses count --kind cpu 2>/dev/null) cpu + $(.venv/bin/python -m experiments.hypotheses count --kind gpu 2>/dev/null) gpu + $(.venv/bin/python -m experiments.hypotheses count --kind gpu_big 2>/dev/null) big (started or done)"
+[ -f results_carc/hypotheses.md ] && grep -E "^### |^\*\*" results_carc/hypotheses.md
 [ -f results_carc/results.md ] && cat results_carc/results.md
 [ -f results_carc/gem5_validation.csv ] && grep -h "Spearman" logs/chia-gem5-validate-*.out 2>/dev/null
 true

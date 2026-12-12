@@ -13,7 +13,29 @@ cd chia-hw-optimizer
 bash carc/00_setup.sh --gpu        # uv + Python 3.12 venv + torch/transformers, then runs the tests
 ```
 
-## 2. Submit everything
+## 2. Submit the hypothesis study (recommended)
+
+Tests nine hypotheses ([`HYPOTHESES.md`](../HYPOTHESES.md)) with small, short
+jobs that schedule quickly: one task per experiment cell, each at most ~1.5 h on
+one GPU.
+
+```bash
+myaccount                                         # your Slurm account name
+ACCOUNT=<your_account> bash carc/submit_hypotheses.sh
+.venv/bin/python -m experiments.hypotheses plan   # what each task runs
+bash carc/status.sh                               # progress
+```
+
+Order: download models (CPU) -> 15-min GPU smoke test on the debug partition ->
+GPU arrays (3B/7B on V100, 14B on A40) and CPU baselines -> gem5 build and check
+-> `results_carc/hypotheses.md`. If the smoke test fails, the GPU arrays are
+cancelled automatically before using any GPU time. Rerunning the script skips
+every finished run, so it also works after a crash or time limit.
+
+Knobs: `SKIP_BIG=1` (no 14B), `SKIP_GEM5=1`, `GPU_GRES=gpu:a40:1` (if V100s are
+busy), `MAX_GPU=12` (parallel GPU tasks; CARC allows 36).
+
+## 2b. Or: the smaller original pipeline
 
 ```bash
 myaccount                                      # shows your Slurm account name

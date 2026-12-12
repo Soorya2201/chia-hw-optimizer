@@ -5,10 +5,12 @@ import json
 from .loop import best_feasible, run
 from .workloads import SUITE
 
+from chia.optimizers import CLASSIC, LLM_METHODS
+
 ap = argparse.ArgumentParser()
 ap.add_argument("--workload", default="chat-decode", choices=list(SUITE))
 ap.add_argument("--method", default="genetic",
-                choices=["random", "bayesopt", "genetic", "llm", "hybrid"])
+                choices=list(CLASSIC) + list(LLM_METHODS))
 ap.add_argument("--budget", type=int, default=60)
 ap.add_argument("--batch", type=int, default=4)
 ap.add_argument("--seed", type=int, default=0)

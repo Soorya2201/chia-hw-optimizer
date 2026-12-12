@@ -42,10 +42,13 @@ def schema_for(space):
             "required": ["analysis", "configs"], "additionalProperties": False}
 
 
-def _fmt(r):
+def _fmt(r, metrics=True):
     m = r.metrics
-    return {**r.config, "tok_s": round(m["tokens_per_s"], 1), "feasible": r.feasible,
-            "area": round(r.area, 1), "power": round(r.power, 1), "bound": m["bound"],
+    out = {**r.config, "tok_s": round(m["tokens_per_s"], 1), "feasible": r.feasible,
+           "area": round(r.area, 1), "power": round(r.power, 1)}
+    if not metrics:
+        return out
+    return {**out, "bound": m["bound"],
             "ipc": round(m["ipc"], 2), "l1_miss": round(m["l1_miss_rate"], 3),
             "l2_miss": round(m["l2_miss_rate"], 3), "dram_gb": round(m["dram_gb"], 3),
             "w_in_l3": m["weights_in_l3"]}
@@ -55,8 +58,13 @@ class LLMAgent(Optimizer):
     name = "llm"
 
     def __init__(self, space, workload, seed=0, log_path=None, top_k=10, recent=8,
-                 backend=None):
+                 backend=None, history=True, metrics=True, cost_model=True):
+        """history/metrics/cost_model switch parts of the prompt off for ablations:
+        history=False never shows past evaluations (the agent works blind),
+        metrics=False shows only config, tokens/s, area and power (no simulator
+        diagnostics), cost_model=False hides the area/power formulas."""
         super().__init__(space, seed)
+        self.show_history, self.show_metrics, self.show_cost = history, metrics, cost_model
         self.backend = backend or make_backend(seed)
         self.workload = workload
         self.log_path = log_path
@@ -74,14 +82,22 @@ class LLMAgent(Optimizer):
             f"KV cache per token per layer: {2 * m.d_model} elements",
             "DESIGN SPACE:",
             *[f"  {k}: {v}  ({sp.DESCRIPTIONS[k]})" for k, v in self.space.params.items()],
-            "COST MODEL:", sp.COST_MODEL_TEXT,
         ]
-        if history:
+        if self.show_cost:
+            lines += ["COST MODEL:", sp.COST_MODEL_TEXT]
+        else:
+            lines += [f"BUDGETS: area <= {sp.AREA_BUDGET_MM2:g} mm2, power <= {sp.POWER_BUDGET_W:g} W "
+                      "(the area/power formulas are not given)."]
+        if history and self.show_history:
+            fmt = lambda r: json.dumps(_fmt(r, self.show_metrics))  # noqa: E731
             best = sorted(history, key=lambda r: -r.score)[: self.top_k]
             lines += [f"BEST {len(best)} SO FAR (of {len(history)} evaluated):",
-                      *[json.dumps(_fmt(r)) for r in best],
+                      *[fmt(r) for r in best],
                       f"MOST RECENT {min(self.recent, len(history))}:",
-                      *[json.dumps(_fmt(r)) for r in history[-self.recent:]]]
+                      *[fmt(r) for r in history[-self.recent:]]]
+        elif history:
+            lines.append(f"{len(history)} configurations were already evaluated; their "
+                         "results are hidden. Propose configurations you expect to be best.")
         else:
             lines.append("No evaluations yet: propose a diverse, well-reasoned first batch.")
         lines.append(f"Propose exactly {n} new configurations.")
@@ -143,6 +159,7 @@ class HybridLLMGA(Genetic):
 
     def __init__(self, space, workload, seed=0, pop=12, inject=4, every=2, log_path=None,
                  backend=None):
+        """every=0: the LLM only seeds the first population (no later injections)."""
         super().__init__(space, seed, pop=pop)
         self.agent = LLMAgent(space, workload, seed, log_path=log_path, backend=backend)
         self.inject, self.every, self.gen = inject, every, 0
@@ -155,7 +172,7 @@ class HybridLLMGA(Genetic):
             return self.seed_population(n)
         self.gen += 1
         kids = super().propose(history, n)
-        if self.gen % self.every == 0:
+        if self.every and self.gen % self.every == 0:
             k = min(self.inject, n)
             kids[:k] = self.agent.propose(history, k)
         return kids

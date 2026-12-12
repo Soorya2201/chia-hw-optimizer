@@ -28,6 +28,7 @@ workload generator ──> architecture agent ──> simulator ──> evaluato
 | LLM agent and hybrid LLM + GA, local open models (Ollama on a laptop, Hugging Face on a GPU) | run with Qwen2.5-3B, 3 seeds (below); larger run with Qwen2.5-7B set up for USC CARC |
 | gem5 backend (C kernel + gem5 stdlib config + stats parser) | written and wired into a CARC job that builds gem5 v25.1 and checks the analytical model against it; **no gem5 numbers yet** |
 | USC CARC pipeline (Slurm + Apptainer, one command submits everything) | ready, [`carc/README.md`](carc/README.md) |
+| Hypothesis study: 9 pre-registered hypotheses, ablations, model scaling, gem5 check | ready to submit, [`HYPOTHESES.md`](HYPOTHESES.md) |
 | ChampSim backend | not started |
 
 ## Design space
@@ -105,7 +106,7 @@ absolute numbers as model estimates.
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e ".[dev]"
-.venv/bin/python -m pytest -q                       # 18 tests
+.venv/bin/python -m pytest -q                       # 22 tests
 .venv/bin/python -m chia --workload chat-decode --method genetic --budget 60
 .venv/bin/python -m experiments.oracle              # exhaustive optimum, ~2 min on 10 cores
 .venv/bin/python -m experiments.compare --methods random,bayesopt,genetic --seeds 5
@@ -123,12 +124,14 @@ logs its analysis and per-design rationale to `results/llm_*.jsonl`. A
 60-evaluation run makes about 15 calls. `--resume` skips runs already saved, so
 an interrupted comparison picks up where it stopped.
 
-On USC CARC (gem5 build, gem5 check, baselines with 10 seeds, LLM search on
-four GPUs at once, merged report), see [`carc/README.md`](carc/README.md):
+On USC CARC: a nine-hypothesis study ([`HYPOTHESES.md`](HYPOTHESES.md): does
+the LLM beat the GA, does it need feedback, simulator diagnostics, the cost
+model, a bigger model, and does the analytical model agree with gem5), run as
+~45 short Slurm tasks. See [`carc/README.md`](carc/README.md):
 
 ```bash
 bash carc/00_setup.sh --gpu
-ACCOUNT=<slurm_account> bash carc/submit_all.sh
+ACCOUNT=<slurm_account> bash carc/submit_hypotheses.sh
 ```
 
 ## Layout

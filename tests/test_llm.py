@@ -50,3 +50,45 @@ def test_hybrid_runs_in_loop(monkeypatch):
     monkeypatch.setattr(llm, "make_backend", lambda seed=0: Fake())
     hist, usage = run(W, "hybrid", budget=24, batch=4, seed=0)
     assert len(hist) == 24 and usage["calls"] > 0
+
+
+class Capture(Fake):
+    def __init__(self):
+        super().__init__()
+        self.prompts = []
+
+    def complete(self, system, user, schema):
+        self.prompts.append(user)
+        return super().complete(system, user, schema)
+
+
+def _history(n=8):
+    hist, _ = run(W, "random", budget=n, batch=4, seed=1)
+    return hist
+
+
+def test_ablation_prompts_hide_what_they_should():
+    sp = Space.for_workload(W)
+    hist = _history()
+    seen = {}
+    for name, kw in {"full": {}, "blind": {"history": False}, "nometrics": {"metrics": False},
+                     "nocost": {"cost_model": False}}.items():
+        b = Capture()
+        LLMAgent(sp, W, backend=b, **kw).propose(hist, 4)
+        seen[name] = b.prompts[0]
+    assert '"bound"' in seen["full"] and "COST MODEL" in seen["full"]
+    assert "BEST" not in seen["blind"] and "results are hidden" in seen["blind"]
+    assert "BEST" in seen["nometrics"] and '"bound"' not in seen["nometrics"]
+    assert "COST MODEL" not in seen["nocost"] and "BUDGETS" in seen["nocost"]
+
+
+def test_all_llm_variants_run_in_loop(monkeypatch):
+    import chia.optimizers.llm as llm
+    from chia.optimizers import LLM_METHODS
+    monkeypatch.setattr(llm, "make_backend", lambda seed=0: Fake())
+    calls = {}
+    for m in LLM_METHODS:
+        hist, usage = run(W, m, budget=40, batch=4, seed=0)
+        assert len(hist) == 40, m
+        calls[m] = usage["calls"]
+    assert calls["hybrid-seedonly"] < calls["hybrid"]      # seed-only never injects

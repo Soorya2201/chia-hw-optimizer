@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "CHIA: LLM-guided hardware design-space exploration for LLM inference"
+authors:
+  - family-names: "Narayanan V"
+    given-names: "Soorya"
+    affiliation: "University of Southern California"
+repository-code: "https://github.com/Soorya2201/chia-hw-optimizer"
+license: MIT
+date-released: 2026-12-13

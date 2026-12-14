@@ -1,8 +1,8 @@
 # Shared settings for every CARC script. Source it from the repo root:
-# (apptainer runs with --cleanenv: CARC modules export CC/CXX/LD_LIBRARY_PATH host paths
-#  that do not exist inside the container and break the gem5 build.)
 #     source carc/env.sh
 # Override any variable by exporting it before sourcing.
+# apptainer runs with --cleanenv: CARC modules export CC/CXX/LD_LIBRARY_PATH host
+# paths that do not exist inside the container and break the gem5 build.
 
 export CHIA_ROOT="${CHIA_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 export CHIA_WORK="${CHIA_WORK:-/scratch1/$USER/chia}"

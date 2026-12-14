@@ -13,7 +13,13 @@ fi
 
 uv venv --python 3.12 .venv
 EXTRAS="dev"
-[ "${1:-}" = "--gpu" ] && EXTRAS="dev,hf"
+if [ "${1:-}" = "--gpu" ]; then
+    EXTRAS="dev,hf"
+    # PyPI's default torch wheel targets CUDA 13, which dropped V100/P100 (Volta/Pascal).
+    # A CUDA 12.6 build runs on every CARC GPU (P100, V100, A40, L40S, A100).
+    uv pip install --python .venv/bin/python torch \
+        --index-url "https://download.pytorch.org/whl/${TORCH_CUDA:-cu126}"
+fi
 uv pip install --python .venv/bin/python -e ".[$EXTRAS]"
 
 .venv/bin/python -m pytest -q

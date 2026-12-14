@@ -1,4 +1,6 @@
 # Shared settings for every CARC script. Source it from the repo root:
+# (apptainer runs with --cleanenv: CARC modules export CC/CXX/LD_LIBRARY_PATH host paths
+#  that do not exist inside the container and break the gem5 build.)
 #     source carc/env.sh
 # Override any variable by exporting it before sourcing.
 
@@ -12,7 +14,7 @@ export GEM5_SIF="$CHIA_WORK/gem5-deps-v25-1.sif"
 export GEM5_SRC="$CHIA_WORK/gem5-$GEM5_VERSION"
 export GEM5_BUILD="$GEM5_SRC/build/X86/gem5.opt"
 export CHIA_KERNEL="$CHIA_WORK/llm_step_x86"
-export GEM5_CMD="apptainer exec --bind $CHIA_WORK,$CHIA_ROOT $GEM5_SIF $GEM5_BUILD"
+export GEM5_CMD="apptainer exec --cleanenv --bind $CHIA_WORK,$CHIA_ROOT $GEM5_SIF $GEM5_BUILD"
 
 # Keep big caches off the home quota.
 export APPTAINER_CACHEDIR="$CHIA_WORK/.apptainer-cache"

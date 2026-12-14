@@ -27,13 +27,13 @@ fi
 
 echo "== 3/4 build gem5 with $N jobs (40-90 min the first time)"
 if [ ! -x "$GEM5_BUILD" ]; then
-    apptainer exec --bind "$CHIA_WORK" "$GEM5_SIF" \
+    apptainer exec --cleanenv --bind "$CHIA_WORK" "$GEM5_SIF" \
         bash -c "cd '$GEM5_SRC' && scons build/X86/gem5.opt -j$N --ignore-style < /dev/null"
 fi
 [ -x "$GEM5_BUILD" ] || die "gem5 build did not produce $GEM5_BUILD"
 
 echo "== 4/4 kernel + smoke test"
-apptainer exec --bind "$CHIA_WORK,$CHIA_ROOT" "$GEM5_SIF" \
+apptainer exec --cleanenv --bind "$CHIA_WORK,$CHIA_ROOT" "$GEM5_SIF" \
     gcc -O2 -static -o "$CHIA_KERNEL" "$CHIA_ROOT/kernels/llm_step.c"
 "$CHIA_KERNEL" 1 256 1024 4 1 64 32 1
 

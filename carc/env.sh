@@ -19,6 +19,11 @@ export APPTAINER_CACHEDIR="$CHIA_WORK/.apptainer-cache"
 export UV_CACHE_DIR="$CHIA_WORK/.uv-cache"
 export HF_HOME="$CHIA_WORK/.hf"
 export PATH="$HOME/.local/bin:$PATH"
+# Login nodes cap threads per user; uv's default parallelism hits the cap and aborts.
+export RAYON_NUM_THREADS="${RAYON_NUM_THREADS:-4}"
+export UV_CONCURRENT_DOWNLOADS="${UV_CONCURRENT_DOWNLOADS:-4}"
+export UV_CONCURRENT_INSTALLS="${UV_CONCURRENT_INSTALLS:-4}"
+export UV_CONCURRENT_BUILDS="${UV_CONCURRENT_BUILDS:-2}"
 
 # Local LLM for the agent (no API key): Hugging Face model on the GPU node.
 export CHIA_LLM_BACKEND="${CHIA_LLM_BACKEND:-hf}"
@@ -30,6 +35,8 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 
 load_apptainer() {
     if ! command -v apptainer >/dev/null 2>&1; then
+        # Batch jobs start non-login shells without the module command.
+        type module >/dev/null 2>&1 || source /etc/profile.d/modules.sh 2>/dev/null || true
         if type module >/dev/null 2>&1; then
             module load apptainer 2>/dev/null || true
         fi

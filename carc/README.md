@@ -26,7 +26,7 @@ ACCOUNT=<your_account> bash carc/submit_hypotheses.sh
 bash carc/status.sh                               # progress
 ```
 
-Order: download models (CPU) -> 15-min GPU smoke test on the debug partition ->
+Order: download models (CPU) -> short GPU smoke test ->
 GPU arrays (3B/7B on V100, 14B on A40) and CPU baselines -> gem5 build and check
 -> `results_carc/hypotheses.md`. If the smoke test fails, the GPU arrays are
 cancelled automatically before using any GPU time. Rerunning the script skips

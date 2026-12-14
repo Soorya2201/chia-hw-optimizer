@@ -2,7 +2,7 @@
 # Submit the hypothesis study (see HYPOTHESES.md). From the repo root:
 #     ACCOUNT=<your_carc_account> bash carc/submit_hypotheses.sh
 #
-#   fetch models (CPU) -> GPU smoke test (debug partition, ~15 min)
+#   fetch models (CPU) -> GPU smoke test (30-min limit, same GPU type as the cells)
 #                          -> GPU cells (3B/7B, V100)     \
 #                          -> big GPU cells (14B, A40)     >-> report
 #   CPU baseline cells, gem5 build -> gem5 check          /
@@ -32,7 +32,7 @@ models="$($H models --kind gpu)"
 
 S="sbatch --parsable --account=$ACCOUNT"
 fetch=$($S --export=ALL,FETCH_MODELS="$models" carc/hyp_fetch.slurm)
-smoke=$($S --kill-on-invalid-dep=yes --dependency=afterok:$fetch --partition=debug --gres=gpu:a40:1 --mem=24G \
+smoke=$($S --kill-on-invalid-dep=yes --dependency=afterok:$fetch --partition=gpu --gres="$GPU_GRES" --mem=24G \
         --time=00:30:00 --job-name=chia-smoke --output=logs/%x-%j.out \
         --export=ALL,KIND=smoke carc/hyp_cell.slurm)
 # GPU arrays start only if the smoke test passed, so a broken setup cannot burn GPU hours.

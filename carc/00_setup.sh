@@ -11,7 +11,8 @@ if ! command -v uv >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
 
-uv venv --python 3.12 .venv
+rm -rf .venv && uv venv --python 3.12 .venv
+.venv/bin/python -c "import sysconfig, os, sys; h = sysconfig.get_paths()['include'] + '/Python.h'; sys.exit(0 if os.path.exists(h) else 'no ' + h + ' (need a Python with headers)')"
 EXTRAS="dev"
 if [ "${1:-}" = "--gpu" ]; then
     EXTRAS="dev,hf"

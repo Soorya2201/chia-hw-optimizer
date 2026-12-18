@@ -87,6 +87,31 @@ def run_cell(c, root=ROOT):
     print("cell", c["name"], "model", env.get("CHIA_LLM_MODEL", "-"), flush=True)
     print(" ".join(cmd), flush=True)
     subprocess.run(cmd, env=env, check=True)
+    if c["model"]:
+        check_llm_runs(out)
+
+
+def check_llm_runs(out, max_failed=0.25):
+    """Drop runs where the LLM mostly failed (they would really be random search),
+    so --resume reruns them, and fail the task loudly."""
+    upath, cpath = f"{out}/llm_usage.json", f"{out}/curves.json"
+    usage = json.load(open(upath)) if os.path.exists(upath) else {}
+    bad = [k for k, u in usage.items()
+           if u["calls"] == 0 or u["failed_calls"] > max_failed * (u["calls"] + u["failed_calls"])]
+    if not bad:
+        print(f"LLM check OK: {len(usage)} runs, "
+              f"{sum(u['calls'] for u in usage.values())} calls, "
+              f"{sum(u['failed_calls'] for u in usage.values())} failed", flush=True)
+        return
+    curves = json.load(open(cpath))
+    for k in bad:
+        w, m, s = k.split("/")
+        curves.get(w, {}).get(m, {}).pop(s, None)
+        usage.pop(k)
+    json.dump(curves, open(cpath, "w"))
+    json.dump(usage, open(upath, "w"), indent=1)
+    raise SystemExit(f"LLM calls failed in {len(bad)} runs ({', '.join(bad)}); removed them. "
+                     "See the 'error' lines in the llm_*.jsonl logs.")
 
 
 # ---------------------------------------------------------------- analysis

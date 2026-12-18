@@ -26,6 +26,9 @@ export RAYON_NUM_THREADS="${RAYON_NUM_THREADS:-4}"
 export UV_CONCURRENT_DOWNLOADS="${UV_CONCURRENT_DOWNLOADS:-4}"
 export UV_CONCURRENT_INSTALLS="${UV_CONCURRENT_INSTALLS:-4}"
 export UV_CONCURRENT_BUILDS="${UV_CONCURRENT_BUILDS:-2}"
+# Use uv's own Python: CARC's /usr/bin/python3.12 has no C headers, and Triton
+# (used by torch on the GPU) compiles a helper against Python.h at runtime.
+export UV_PYTHON_PREFERENCE="${UV_PYTHON_PREFERENCE:-only-managed}"
 # Same for BLAS: one thread pool per process, sized to the Slurm allocation.
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-${SLURM_CPUS_PER_TASK:-4}}"
 export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-$OMP_NUM_THREADS}"

@@ -38,3 +38,15 @@ def test_analyze_detects_clear_win(tmp_path):
     assert H.compare(data, oracle, "genetic", "hybrid@7b", 60)["verdict"] == "not supported"
     H.analyze(root, out_path=str(tmp_path / "h.md"))
     assert "H1" in open(tmp_path / "h.md").read()
+
+
+def test_check_llm_runs_drops_failed_runs(tmp_path):
+    import pytest
+    d = str(tmp_path)
+    json.dump({"w": {"llm": {"0": [1.0], "1": [2.0]}}}, open(f"{d}/curves.json", "w"))
+    json.dump({"w/llm/0": {"calls": 15, "failed_calls": 0},
+               "w/llm/1": {"calls": 0, "failed_calls": 12}}, open(f"{d}/llm_usage.json", "w"))
+    with pytest.raises(SystemExit):
+        H.check_llm_runs(d)
+    assert list(json.load(open(f"{d}/curves.json"))["w"]["llm"]) == ["0"]
+    H.check_llm_runs(d)          # only good runs left: passes

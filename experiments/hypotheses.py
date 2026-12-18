@@ -300,9 +300,13 @@ def analyze(root=ROOT, out_path=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["plan", "count", "run", "models", "analyze", "smoke"])
+    ap.add_argument("cmd", choices=["plan", "count", "run", "models", "analyze", "smoke", "indices"])
     ap.add_argument("--kind", default="gpu", choices=["cpu", "gpu", "gpu_big"])
     ap.add_argument("--index", type=int)
+    ap.add_argument("--seeds", type=int, default=None,
+                    help="run at least this many seeds in the cell (adds seeds; finished ones are kept)")
+    ap.add_argument("--prefix", default="",
+                    help="with count/indices: only cells whose name starts with this")
     ap.add_argument("--root", default=ROOT)
     a = ap.parse_args()
     if a.cmd == "plan":
@@ -315,13 +319,19 @@ def main():
                 print(f"   {c['name']:38s} seeds={c['seeds']:2d} budget={c['budget']:3d} ~{m:.0f} min")
     elif a.cmd == "count":
         print(len(of_kind(a.kind)))
+    elif a.cmd == "indices":
+        print(",".join(str(i) for i, c in enumerate(of_kind(a.kind))
+                       if c["name"].startswith(a.prefix)))
     elif a.cmd == "models":
         print(" ".join(sorted({MODELS[c["model"]] for c in of_kind(a.kind) if c["model"]})))
     elif a.cmd == "run":
         cs = of_kind(a.kind)
         if a.index is None or not 0 <= a.index < len(cs):
             raise SystemExit(f"--index must be 0..{len(cs) - 1} for kind {a.kind}")
-        run_cell(cs[a.index])
+        c = dict(cs[a.index])
+        if a.seeds and a.seeds > c["seeds"]:
+            c["seeds"] = a.seeds
+        run_cell(c)
     elif a.cmd == "smoke":
         # Tiny end-to-end check on a GPU before the arrays start: 7B model, 2 LLM calls.
         run_cell(dict(kind="smoke", name="smoke", methods=["hybrid"], workload="chat-decode",

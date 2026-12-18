@@ -22,5 +22,6 @@ fi
 if [ "$KIND" = smoke ]; then
     .venv/bin/python -m experiments.hypotheses smoke
 else
-    .venv/bin/python -m experiments.hypotheses run --kind "$KIND" --index "${SLURM_ARRAY_TASK_ID:?not an array task}"
+    .venv/bin/python -m experiments.hypotheses run --kind "$KIND" --index "${SLURM_ARRAY_TASK_ID:?not an array task}" \
+        ${CELL_SEEDS:+--seeds "$CELL_SEEDS"}
 fi
